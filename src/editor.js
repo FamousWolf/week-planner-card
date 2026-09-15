@@ -1,5 +1,6 @@
 import { html, LitElement } from "lit";
 import styles from './editor.styles';
+import { computeEntityName, supportsEntityNames } from './entity-name';
 
 export class WeekPlannerCardEditor extends LitElement {
     static styles = styles;
@@ -10,8 +11,9 @@ export class WeekPlannerCardEditor extends LitElement {
     }
 
     async loadCustomElements() {
-        if (!customElements.get("ha-entity-picker")) {
+        if (!customElements.get("ha-entity-picker") || !customElements.get("ha-selector")) {
             await customElements.get("hui-entities-card").getConfigElement();
+            this.requestUpdate();
         }
     }
 
@@ -40,10 +42,10 @@ export class WeekPlannerCardEditor extends LitElement {
                         ${this.getConfigValue('calendars').map((calendar, index) => {
                             return html`
                                 ${this.addExpansionPanel(
-                                    `Calendar: ${calendar.name ?? calendar.entity}`,
+                                    `Calendar: ${(calendar.entity ? computeEntityName(this.hass, this.hass.states[calendar.entity], calendar.name) : calendar.name) ?? calendar.entity}`,
                                     html`
                                         ${this.addEntityPickerField('calendars.' + index + '.entity', 'Entity', ['calendar'])}
-                                        ${this.addTextField('calendars.' + index + '.name', 'Name')}
+                                        ${this.addNameField('calendars.' + index + '.name', 'Name', calendar.entity)}
                                         ${this.addTextField('calendars.' + index + '.color', 'Color')}
                                         ${this.addIconPickerField('calendars.' + index + '.icon', 'Icon')}
                                         ${this.addTextField('calendars.' + index + '.eventTitleField', 'Event title field', 'text', 'summary')}
@@ -235,6 +237,35 @@ export class WeekPlannerCardEditor extends LitElement {
                 @change="${this._valueChanged}"
             />
         `;
+    }
+
+    /**
+     * Name field. On Home Assistant versions that can resolve a structured name
+     * this offers the same entity/device/area/floor picker the built-in cards
+     * use; older versions keep the plain text field, which those versions can
+     * still render.
+     */
+    addNameField(name, label, entityId) {
+        if (!supportsEntityNames(this.hass) || !customElements.get('ha-selector')) {
+            return this.addTextField(name, label);
+        }
+
+        return html`
+            <ha-selector
+                .hass="${this.hass}"
+                name="${name}"
+                label="${label ?? name}"
+                .selector="${{ entity_name: {} }}"
+                .context="${{ entity_id: entityId }}"
+                .value="${this.getConfigValue(name) || undefined}"
+                @value-changed="${this._nameChanged}"
+            />
+        `;
+    }
+
+    _nameChanged(event) {
+        event.stopPropagation();
+        this.setConfigValue(event.target.attributes.name.value, event.detail.value ?? '');
     }
 
     addEntityPickerField(name, label, includeDomains, defaultValue) {
