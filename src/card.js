@@ -16,6 +16,7 @@ import snowy from 'data-url:./icons/snowy.png';
 import mixed_rain from 'data-url:./icons/mixed_rain.png';
 import sunny from 'data-url:./icons/sunny.png';
 import windy from 'data-url:./icons/windy.svg';
+import { computeEntityName } from './entity-name';
 
 const ICONS = {
   'clear-day': sunny,
@@ -360,7 +361,7 @@ export class WeekPlannerCard extends LitElement {
                                         html`<ha-icon icon="${calendar.icon}"></ha-icon>` :
                                         ''
                                     }
-                                    ${calendar.name ?? calendar.entity}
+                                    ${computeEntityName(this.hass, this.hass?.states[calendar.entity], calendar.name) ?? calendar.entity}
                                 </li>
                             `;
                         }
@@ -821,11 +822,9 @@ export class WeekPlannerCard extends LitElement {
                 return;
             }
 
-            if (!calendar.name) {
-                calendar = {
-                    ...calendar,
-                    name: this.hass.formatEntityAttributeValue(this.hass.states[calendar.entity], 'friendly_name')
-                }
+            calendar = {
+                ...calendar,
+                name: computeEntityName(this.hass, this.hass.states[calendar.entity], calendar.name)
             }
             if (!calendar.sorting) {
                 calendar = {
