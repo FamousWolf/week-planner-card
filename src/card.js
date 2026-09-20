@@ -18,35 +18,35 @@ import sunny from 'data-url:./icons/sunny.png';
 import windy from 'data-url:./icons/windy.svg';
 
 const ICONS = {
-  'clear-day': sunny,
-  'clear-night': clear_night,
-  cloudy,
-  overcast: cloudy,
-  fog,
-  hail: mixed_rain,
-  lightning,
-  'lightning-rainy': storm,
-  'partly-cloudy-day': mostly_cloudy,
-  'partly-cloudy-night': mostly_cloudy_night,
-  partlycloudy: mostly_cloudy,
-  pouring: heavy_rain,
-  rain: rainy,
-  rainy,
-  sleet: mixed_rain,
-  snow: snowy,
-  snowy,
-  'snowy-rainy': mixed_rain,
-  sunny,
-  wind: windy,
-  windy,
-  'windy-variant': windy
+    'clear-day': sunny,
+    'clear-night': clear_night,
+    cloudy,
+    overcast: cloudy,
+    fog,
+    hail: mixed_rain,
+    lightning,
+    'lightning-rainy': storm,
+    'partly-cloudy-day': mostly_cloudy,
+    'partly-cloudy-night': mostly_cloudy_night,
+    partlycloudy: mostly_cloudy,
+    pouring: heavy_rain,
+    rain: rainy,
+    rainy,
+    sleet: mixed_rain,
+    snow: snowy,
+    snowy,
+    'snowy-rainy': mixed_rain,
+    sunny,
+    wind: windy,
+    windy,
+    'windy-variant': windy
 };
 
 const ICONS_NIGHT = {
-  ...ICONS,
-  sunny: clear_night,
-  partlycloudy: mostly_cloudy_night,
-  'lightning-rainy': storm_night
+    ...ICONS,
+    sunny: clear_night,
+    partlycloudy: mostly_cloudy_night,
+    'lightning-rainy': storm_night
 };
 
 export class WeekPlannerCard extends LitElement {
@@ -310,13 +310,13 @@ export class WeekPlannerCard extends LitElement {
             <ha-card class="${cardClasses.join(' ')}" style="${cardStyles.join(' ')}">
                 <div class="card-content">
                     ${this._error ?
-                        html`<div class="errors"><ha-alert alert-type="error">${this._error}</ha-alert></div>` :
-                        ''
-                    }
+                html`<div class="errors"><ha-alert alert-type="error">${this._error}</ha-alert></div>` :
+                ''
+            }
                     ${this._title ?
-                        html`<h1 class="card-title">${this._title}</h1>` :
-                        ''
-                    }
+                html`<h1 class="card-title">${this._title}</h1>` :
+                ''
+            }
                     <div class="container${this._actions ? ' hasActions' : ''}" @click="${this._handleContainerClick}">
                         ${this._renderHeader()}
                         ${this._renderWeekDays()}
@@ -351,20 +351,20 @@ export class WeekPlannerCard extends LitElement {
             <div class="legend">
                 <ul>
                     ${this._calendars.map((calendar) => {
-                        if (!calendar.hideInLegend) {
-                            return html`
+            if (!calendar.hideInLegend) {
+                return html`
                                 <li class="${calendar.icon ? 'icon' : 'noIcon'}${this._legendToggle ? ' hasToggle' : ''}${this._hideCalendars.indexOf(calendar.entity) === -1 ? '' : ' hidden'}" style="--legend-calendar-color: ${calendar.color ?? 'inherit'}" @click="${() => {
-                                    this._handleLegendClick(calendar)
-                                }}">
+                        this._handleLegendClick(calendar)
+                    }}">
                                     ${calendar.icon ?
-                                        html`<ha-icon icon="${calendar.icon}"></ha-icon>` :
-                                        ''
-                                    }
+                        html`<ha-icon icon="${calendar.icon}"></ha-icon>` :
+                        ''
+                    }
                                     ${calendar.name ?? calendar.entity}
                                 </li>
                             `;
-                        }
-                    })}
+            }
+        })}
                 </ul>
             </div>
         `;
@@ -410,14 +410,14 @@ export class WeekPlannerCard extends LitElement {
 
         return html`
             ${days.map((day) => {
-                return html`
+            return html`
                     <div class="day header">
                         <div class="date">
                             <span class="text">${weekDays[day.date.weekday]}</span>
                         </div>
                     </div>
                 `
-            })}
+        })}
         `;
     }
 
@@ -428,63 +428,63 @@ export class WeekPlannerCard extends LitElement {
 
         return html`
             ${this._days.map((day) => {
-                if (day.isOutsideMonth) {
-                    return html`<div class="day ${day.class}"></div>`;
-                }
+            if (day.isOutsideMonth) {
+                return html`<div class="day ${day.class}"></div>`;
+            }
 
-                if (this._hideDaysWithoutEvents && day.events.length === 0 && (this._hideTodayWithoutEvents || !this._isToday(day.date))) {
-                    return html``;
-                }
-                return html`
+            if (this._hideDaysWithoutEvents && day.events.length === 0 && (this._hideTodayWithoutEvents || !this._isToday(day.date))) {
+                return html``;
+            }
+            return html`
                     <div class="day ${day.class}" data-date="${day.date.day}" data-weekday="${day.date.weekday}" data-month="${day.date.month}" data-year="${day.date.year}" data-week="${day.date.weekNumber}">
                         <div class="date">
                             ${this._dayFormat ?
-                                unsafeHTML(day.date.toFormat(this._dayFormat)) :
-                                html`
+                    unsafeHTML(day.date.toFormat(this._dayFormat)) :
+                    html`
                                     <span class="number">${day.date.day}</span>
                                     ${this._showWeekDayText || (!this._numberOfDaysIsMonth && this._numberOfDays < 7) ?
-                                        html`<span class="text">${this._getWeekDayText(day.date)}</span>` :
-                                        ''
-                                    }
-                                `
-                            }
-                        </div>
-                        ${day.weather ?
-                            html`
-                                <div class="weather" @click="${this._handleWeatherClick}">
-                                    ${this._weather?.showTemperature || this._weather?.showLowTemperature ?
-                                        html`
-                                            <div class="temperature">
-                                                ${this._weather?.showTemperature ?
-                                                    html`
-                                                        <span class="high">${day.weather.temperature}</span>
-                                                    ` :
-                                                    ''
-                                                }
-                                                ${this._weather?.showLowTemperature ?
-                                                    html`
-                                                            <span class="low">${day.weather.templow}</span>
-                                                    ` :
-                                                    ''
-                                                }
-                                            </div>
-                                        ` :
-                                        ''
-                                    }
-                                    ${this._weather?.showCondition ?
-                                        this._getWeatherIcon(day.weather.state, day.weather.condition) :
-                                        ''
-                                    }
-                                </div>
-                            ` :
+                            html`<span class="text">${this._getWeekDayText(day.date)}</span>` :
                             ''
                         }
+                                `
+                }
+                        </div>
+                        ${day.weather ?
+                    html`
+                                <div class="weather" @click="${this._handleWeatherClick}">
+                                    ${this._weather?.showTemperature || this._weather?.showLowTemperature ?
+                            html`
+                                            <div class="temperature">
+                                                ${this._weather?.showTemperature ?
+                                    html`
+                                                        <span class="high">${day.weather.temperature}</span>
+                                                    ` :
+                                    ''
+                                }
+                                                ${this._weather?.showLowTemperature ?
+                                    html`
+                                                            <span class="low">${day.weather.templow}</span>
+                                                    ` :
+                                    ''
+                                }
+                                            </div>
+                                        ` :
+                            ''
+                        }
+                                    ${this._weather?.showCondition ?
+                            this._getWeatherIcon(day.weather.state, day.weather.condition) :
+                            ''
+                        }
+                                </div>
+                            ` :
+                    ''
+                }
                         <div class="events">
                             ${this._renderEvents(day)}
                         </div>
                     </div>
                 `
-            })}
+        })}
         `;
     }
 
@@ -532,8 +532,8 @@ export class WeekPlannerCard extends LitElement {
 
         return html`
             ${dayEvents.map((event) => {
-                const doneColors = [event.colors[0]];
-                return html`
+            const doneColors = [event.colors[0]];
+            return html`
                     <div
                         class="event ${event.class}"
                         data-entity="${event.calendars[0]}"
@@ -546,62 +546,62 @@ export class WeekPlannerCard extends LitElement {
                         data-end-minute="${event.end.toFormat('mm')}"
                         style="--border-color: ${event.colors[0]}"
                         @click="${() => {
-                            this._handleEventClick(event)
-                        }}"
+                    this._handleEventClick(event)
+                }}"
                     >
                         ${event.colors.map((color) => {
-                            if (doneColors.indexOf(color) > -1) {
-                                return '';
-                            }
-                            doneColors.push(color);
-                            return html`
+                    if (doneColors.indexOf(color) > -1) {
+                        return '';
+                    }
+                    doneColors.push(color);
+                    return html`
                                 <div
                                     class="additionalColor"
                                     style="--event-additional-color: ${color}"
                                 ></div>
                             `
-                        })}
+                })}
                         <div class="inner">
                             <div class="time">
                                 ${this._renderEventTime(event)}
                             </div>
                             ${this._showTitle ?
-                                    html`
+                    html`
                                         <div class="title">
                                             ${event.summary}
                                         </div>
                                     ` :
-                                    ''
-                            }
+                    ''
+                }
                             ${this._showDescription ?
-                                html`
+                    html`
                                     <div class="description">
                                         ${unsafeHTML(event.description)}
                                     </div>
                                 ` :
-                                ''
-                            }
+                    ''
+                }
                             ${this._showLocation && event.location ?
-                                html`
+                    html`
                                     <div class="location">
                                         <ha-icon icon="mdi:map-marker"></ha-icon>
                                         ${event.location}
                                     </div>
                                 ` :
-                                ''
-                            }
+                    ''
+                }
                         </div>
                         ${event.icon ?
-                            html`
+                    html`
                                 <div class="icon">
                                     <ha-icon icon="${event.icon}"></ha-icon>
                                 </div>
                             ` :
-                            ''
-                        }
+                    ''
+                }
                     </div>
                 `
-            })}
+        })}
             ${moreEvents ?
                 html`
                     <div class="more">
@@ -662,7 +662,7 @@ export class WeekPlannerCard extends LitElement {
                         </div>
                     </div>
                     ${this._currentEventDetails.location ?
-                        html`
+                html`
                             <div class="location">
                                 <ha-icon icon="mdi:map-marker"></ha-icon>
                                 <div class="info">
@@ -670,16 +670,16 @@ export class WeekPlannerCard extends LitElement {
                                 </div>
                             </div>
                         ` :
-                        ''
-                    }
+                ''
+            }
                     ${this._currentEventDetails.description ?
-                        html`
+                html`
                             <div class="description">
                                 ${unsafeHTML(this._currentEventDetails.description)}
                             </div>
                         ` :
-                        ''
-                    }
+                ''
+            }
                 </div>
             </ha-dialog>
         `;
@@ -861,7 +861,7 @@ export class WeekPlannerCard extends LitElement {
                     if (!fullDay && !this._isSameDay(startDate, endDate)) {
                         this._handleMultiDayEvent(event, startDate, endDate, calendar);
                     } else {
-                        this._addEvent(event, startDate, endDate, fullDay, calendar);
+                        this._addEvent(event, startDate, endDate, fullDay, calendar, false, 'start end');
                     }
                 });
 
@@ -901,8 +901,9 @@ export class WeekPlannerCard extends LitElement {
             || calendarFilter && event.summary.match(calendarFilter);
     }
 
-    _addEvent(event, startDate, endDate, fullDay, calendar, multiDay) {
+    _addEvent(event, startDate, endDate, fullDay, calendar, multiDay, position) {
         multiDay = multiDay ?? false;
+        position = position ?? 'start end';
 
         if (
             this._hideWeekend && startDate.weekday >= 6
@@ -948,7 +949,7 @@ export class WeekPlannerCard extends LitElement {
                 calendars: [calendar.entity],
                 calendarSorting: calendar.sorting,
                 calendarNames: [calendar.name],
-                class: this._getEventClass(startDate, endDate, fullDay, multiDay)
+                class: this._getEventClass(startDate, endDate, fullDay, multiDay, position)
             }
             this._events[dateKey].push(eventKey);
         }
@@ -986,7 +987,7 @@ export class WeekPlannerCard extends LitElement {
         return summary;
     }
 
-    _getEventClass(startDate, endDate, fullDay, multiDay) {
+    _getEventClass(startDate, endDate, fullDay, multiDay, position) {
         let classes = [];
         let now = DateTime.now();
         if (fullDay) {
@@ -994,6 +995,9 @@ export class WeekPlannerCard extends LitElement {
         }
         if (multiDay) {
             classes.push('multiday');
+        }
+        if (position) {
+            classes.push(...position.split(' '));
         }
         if (endDate < now) {
             classes.push('past');
@@ -1037,12 +1041,18 @@ export class WeekPlannerCard extends LitElement {
     }
 
     _handleMultiDayEvent(event, startDate, endDate, calendar) {
+        let segmentNumber = 0;
         while (startDate < endDate) {
             let eventStartDate = startDate;
             startDate = startDate.plus({ days: 1 }).startOf('day');
             let eventEndDate = startDate < endDate ? startDate : endDate;
+            let position = segmentNumber === 0 ? 'start' : '';
+            if (eventEndDate.toMillis() === endDate.toMillis()) {
+                position = segmentNumber === 0 ? 'start end' : 'end';
+            }
 
-            this._addEvent(event, eventStartDate, eventEndDate, this._isFullDay(eventStartDate, eventEndDate), calendar, true);
+            this._addEvent(event, eventStartDate, eventEndDate, this._isFullDay(eventStartDate, eventEndDate), calendar, true, position);
+            segmentNumber++;
 
             if (this._multiDayMode === 'single' && eventStartDate >= this._startDate) {
                 break;
@@ -1167,9 +1177,9 @@ export class WeekPlannerCard extends LitElement {
 
         const event = new Event(
             'hass-action', {
-                bubbles: true,
-                composed: true,
-            }
+            bubbles: true,
+            composed: true,
+        }
         );
         event.detail = {
             config: this._actions,
@@ -1224,9 +1234,9 @@ export class WeekPlannerCard extends LitElement {
     _handleWeatherClick(e) {
         const event = new Event(
             'hass-more-info', {
-                bubbles: true,
-                composed: true,
-            }
+            bubbles: true,
+            composed: true,
+        }
         );
         event.detail = {
             entityId: this._weather.entity
