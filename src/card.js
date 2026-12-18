@@ -4,6 +4,7 @@ import { DateTime, Settings as LuxonSettings, Info as LuxonInfo } from 'luxon';
 import styles from './card.styles';
 import clear_night from 'data-url:./icons/clear_night.png';
 import cloudy from 'data-url:./icons/cloudy.png';
+import exceptional from 'data-url:./icons/exceptional.svg';
 import fog from 'data-url:./icons/fog.png';
 import lightning from 'data-url:./icons/lightning.png';
 import storm from 'data-url:./icons/storm.png';
@@ -22,6 +23,7 @@ const ICONS = {
   'clear-night': clear_night,
   cloudy,
   overcast: cloudy,
+  exceptional,
   fog,
   hail: mixed_rain,
   lightning,
@@ -615,16 +617,20 @@ export class WeekPlannerCard extends LitElement {
 
     _renderEventTime(event) {
         if (event.multiDay && this._multiDayMode !== 'default') {
+            const startTime = event.originalStart.toFormat(this._multiDayTimeFormat);
+            const endTime = event.originalEnd.toFormat(this._multiDayTimeFormat);
             return html`
-                ${event.originalStart.toFormat(this._multiDayTimeFormat)}
-                ${' - ' + event.originalEnd.toFormat(this._multiDayTimeFormat)}
+                <span class="start-time">${startTime}</span>
+                ${startTime !== endTime ? html`<span class="end-time">${' - ' + endTime}</span>` : ''}
             `;
         } else if (event.fullDay) {
             return html`${this._language.fullDay}`;
         } else {
+            const startTime = event.start.toFormat(this._timeFormat);
+            const endTime = event.end?.toFormat(this._timeFormat);
             return html`
-                ${event.start.toFormat(this._timeFormat)}
-                ${event.end ? ' - ' + event.end.toFormat(this._timeFormat) : ''}
+                <span class="start-time">${startTime}</span>
+                ${event.end && startTime !== endTime ? html`<span class="end-time">${' - ' + endTime}</span>` : ''}
             `;
         }
     }
@@ -646,8 +652,8 @@ export class WeekPlannerCard extends LitElement {
             <ha-dialog
                 open
                 @closed="${this._closeDialog}"
-                .heading="${this._renderEventDetailsDialogHeading()}"
             >
+                <span slot="headerTitle">${this._currentEventDetails.summary}</span>
                 <div class="content">
                     <div class="calendar">
                         <ha-icon icon="mdi:calendar-account"></ha-icon>
@@ -685,18 +691,6 @@ export class WeekPlannerCard extends LitElement {
         `;
     }
 
-    _renderEventDetailsDialogHeading() {
-        return html`
-            <div class="header_title">
-                <span>${this._currentEventDetails.summary}</span>
-                <ha-icon-button
-                    .label="${this.hass?.localize('ui.dialogs.generic.close') ?? 'Close'}"
-                    dialogAction="close"
-                    class="header_button"
-                ><ha-icon icon="mdi:close"></ha-icon></ha-icon-button>
-            </div>
-        `;
-    }
 
     _renderEventDetailsDate() {
         const start = this._currentEventDetails.originalStart;
@@ -719,8 +713,12 @@ export class WeekPlannerCard extends LitElement {
                 `;
             }
         } else if (this._isSameDay(start, end)) {
+            const startDate = start.toFormat(this._dateFormat + ' ' + this._timeFormat);
+            if (start.toFormat(this._timeFormat) === end.toFormat(this._timeFormat)) {
+                return html`${startDate}`;
+            }
             return html`
-                ${start.toFormat(this._dateFormat + ' ' + this._timeFormat) + ' - ' + end.toFormat(this._timeFormat)}
+                ${startDate + ' - ' + end.toFormat(this._timeFormat)}
             `;
         }
 
@@ -756,7 +754,7 @@ export class WeekPlannerCard extends LitElement {
 
         return html`
                 <div class="icon">
-                    <img src="${ICONS[state]}" alt="${condition}">
+                    <img src="${ICONS[state] ?? exceptional}" alt="${condition}">
                 </div>
             `;
     }
@@ -1103,11 +1101,16 @@ export class WeekPlannerCard extends LitElement {
                 const dateKey = startDate.toISODate();
                 if (this._events.hasOwnProperty(dateKey) && !isOutsideMonth) {
                     events = this._events[dateKey].sort((event1, event2) => {
-                        if (this._calendarEvents[event1].start.toISO() === this._calendarEvents[event2].start.toISO()) {
-                            return this._calendarEvents[event1].calendarSorting < this._calendarEvents[event2].calendarSorting ? 1 : (this._calendarEvents[event1].calendarSorting > this._calendarEvents[event2].calendarSorting) ? -1 : 0;
+                        const event1Data = this._calendarEvents[event1];
+                        const event2Data = this._calendarEvents[event2];
+                        if (event1Data.start.toISO() === event2Data.start.toISO()) {
+                            if (event1Data.calendarSorting === event2Data.calendarSorting) {
+                                return event1Data.summary.localeCompare(event2Data.summary);
+                            }
+                            return event1Data.calendarSorting < event2Data.calendarSorting ? 1 : -1;
                         }
 
-                        return this._calendarEvents[event1].start > this._calendarEvents[event2].start ? 1 : -1;
+                        return event1Data.start > event2Data.start ? 1 : -1;
                     });
 
                     const previousNumberOfEvents = numberOfEvents;

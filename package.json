@@ -1,13 +1,14 @@
 {
   "name": "week-planner-card",
-  "version": "1.14.1",
+  "version": "1.15.0",
   "description": "Custom Home Assistant card to display events for a number of days from one or several calendars.",
   "source": "src/index.js",
   "module": "dist/week-planner-card.js",
   "targets": {
     "module": {
       "includeNodeModules": true,
-      "optimize": true
+      "optimize": true,
+      "sourceMap": false
     }
   },
   "scripts": {
@@ -36,5 +37,8 @@
   "dependencies": {
     "lit": "^3.1.2",
     "luxon": "^3.4.4"
+  },
+  "overrides": {
+    "@lezer/lr": "1.4.13"
   }
 }

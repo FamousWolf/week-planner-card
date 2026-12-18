@@ -1,9 +1,9 @@
 import { css } from 'lit';
 
 export default css`
-    ha-textfield,
+    ha-input,
     ha-select,
-    ha-formfield,
+    ha-switch,
     ha-expansion-panel,
     ha-button,
     ha-entity-picker,

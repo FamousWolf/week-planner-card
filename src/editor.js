@@ -226,14 +226,14 @@ export class WeekPlannerCardEditor extends LitElement {
 
     addTextField(name, label, type, defaultValue) {
         return html`
-            <ha-textfield
+            <ha-input
                 name="${name}"
                 label="${label ?? name}"
                 type="${type ?? 'text'}"
-                value="${this.getConfigValue(name, defaultValue)}"
-                @keyup="${this._valueChanged}"
+                .value="${this.getConfigValue(name, defaultValue)}"
+                @input="${this._valueChanged}"
                 @change="${this._valueChanged}"
-            />
+            ></ha-input>
         `;
     }
 
@@ -263,38 +263,29 @@ export class WeekPlannerCardEditor extends LitElement {
     }
 
     addSelectField(name, label, options, clearable, defaultValue) {
+        const currentValue = this.getConfigValue(name, defaultValue);
         return html`
             <ha-select
                 name="${name}"
                 label="${label ?? name}"
-                value="${this.getConfigValue(name, defaultValue)}"
+                .value="${currentValue}"
                 .clearable="${clearable}"
-                @change="${this._valueChanged}"
+                .options="${options}"
+                @selected="${this._valueChanged}"
                 @closed="${(event) => { event.stopPropagation(); } /* Prevent a bug where the editor dialog also closes. See https://github.com/material-components/material-web/issues/1150 */}"
-            >
-                ${options.map((option) => {
-                    return html`
-                        <mwc-list-item
-                            value="${option.value}"
-                        >${option.label ?? option.value}</mwc-list-item>
-                    `;
-                })}
-            </ha-select>
+            ></ha-select>
         `;
     }
 
     addBooleanField(name, label, defaultValue) {
         return html`
-            <ha-formfield
-                label="${label ?? name}"
+            <ha-switch
+                name="${name}"
+                .checked="${this.getConfigValue(name, defaultValue)}"
+                @change="${this._valueChanged}"
             >
-                <ha-switch
-                    name="${name}"
-                    .checked="${this.getConfigValue(name, defaultValue)}"
-                    value="true"
-                    @change="${this._valueChanged}"
-                />
-            </ha-formfield>
+                ${label ?? name}
+            </ha-switch>
         `;
     }
 
@@ -325,13 +316,22 @@ export class WeekPlannerCardEditor extends LitElement {
 
     _valueChanged(event) {
         const target = event.target;
-        let value = event.detail ? event.detail.value ?? target.value ?? '' : target.value ?? '';
+        let value;
 
         if (target.tagName === 'HA-SWITCH') {
-            value = target.checked;
+            value = target.checked ?? '';
+        } else if (event.detail && 'value' in event.detail) {
+            value = event.detail.value ?? '';
+        } else {
+            value = target.value ?? '';
         }
 
-        this.setConfigValue(target.attributes.name.value, value);
+        const name = target.attributes.name.value;
+        if (this.getConfigValue(name) === value) {
+            return;
+        }
+
+        this.setConfigValue(name, value);
     }
 
     getConfigValue(key, defaultValue) {
