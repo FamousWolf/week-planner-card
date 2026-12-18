@@ -4,6 +4,7 @@ import { DateTime, Settings as LuxonSettings, Info as LuxonInfo } from 'luxon';
 import styles from './card.styles';
 import clear_night from 'data-url:./icons/clear_night.png';
 import cloudy from 'data-url:./icons/cloudy.png';
+import exceptional from 'data-url:./icons/exceptional.svg';
 import fog from 'data-url:./icons/fog.png';
 import lightning from 'data-url:./icons/lightning.png';
 import storm from 'data-url:./icons/storm.png';
@@ -22,6 +23,7 @@ const ICONS = {
   'clear-night': clear_night,
   cloudy,
   overcast: cloudy,
+  exceptional,
   fog,
   hail: mixed_rain,
   lightning,
@@ -744,7 +746,7 @@ export class WeekPlannerCard extends LitElement {
 
         return html`
                 <div class="icon">
-                    <img src="${ICONS[state]}" alt="${condition}">
+                    <img src="${ICONS[state] ?? exceptional}" alt="${condition}">
                 </div>
             `;
     }
