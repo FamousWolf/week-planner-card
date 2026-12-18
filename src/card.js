@@ -1093,11 +1093,16 @@ export class WeekPlannerCard extends LitElement {
                 const dateKey = startDate.toISODate();
                 if (this._events.hasOwnProperty(dateKey) && !isOutsideMonth) {
                     events = this._events[dateKey].sort((event1, event2) => {
-                        if (this._calendarEvents[event1].start.toISO() === this._calendarEvents[event2].start.toISO()) {
-                            return this._calendarEvents[event1].calendarSorting < this._calendarEvents[event2].calendarSorting ? 1 : (this._calendarEvents[event1].calendarSorting > this._calendarEvents[event2].calendarSorting) ? -1 : 0;
+                        const event1Data = this._calendarEvents[event1];
+                        const event2Data = this._calendarEvents[event2];
+                        if (event1Data.start.toISO() === event2Data.start.toISO()) {
+                            if (event1Data.calendarSorting === event2Data.calendarSorting) {
+                                return event1Data.summary.localeCompare(event2Data.summary);
+                            }
+                            return event1Data.calendarSorting < event2Data.calendarSorting ? 1 : -1;
                         }
 
-                        return this._calendarEvents[event1].start > this._calendarEvents[event2].start ? 1 : -1;
+                        return event1Data.start > event2Data.start ? 1 : -1;
                     });
 
                     const previousNumberOfEvents = numberOfEvents;
