@@ -13,7 +13,7 @@ Custom Home Assistant card displaying a responsive overview of multiple days wit
 ## Table of Content
 
 - [Installation](#installation)
-  - [HACS (Recommended)](#hacs-recommended)
+  - [Marketplace (Recommended)](#marketplace-recommended)
   - [Manual](#manual)
 - [Configuration](#configuration)
   - [Main options](#main-options)
@@ -25,11 +25,11 @@ Custom Home Assistant card displaying a responsive overview of multiple days wit
 
 ## Installation
 
-### HACS (Recommended)
+### Marketplace (Recommended)
 
-1. Make sure [HACS](https://hacs.xyz) is installed and working.
+1. Go to Markerplace in Home Assistant
 2. Search for `week-planner-card`.
-3. Download and install using HACS.
+3. Download and install.
 
 ### Manual
 
