@@ -617,16 +617,20 @@ export class WeekPlannerCard extends LitElement {
 
     _renderEventTime(event) {
         if (event.multiDay && this._multiDayMode !== 'default') {
+            const startTime = event.originalStart.toFormat(this._multiDayTimeFormat);
+            const endTime = event.originalEnd.toFormat(this._multiDayTimeFormat);
             return html`
-                <span class="start-time">${event.originalStart.toFormat(this._multiDayTimeFormat)}</span>
-                <span class="end-time">${' - ' + event.originalEnd.toFormat(this._multiDayTimeFormat)}</span>
+                <span class="start-time">${startTime}</span>
+                ${startTime !== endTime ? html`<span class="end-time">${' - ' + endTime}</span>` : ''}
             `;
         } else if (event.fullDay) {
             return html`${this._language.fullDay}`;
         } else {
+            const startTime = event.start.toFormat(this._timeFormat);
+            const endTime = event.end?.toFormat(this._timeFormat);
             return html`
-                <span class="start-time">${event.start.toFormat(this._timeFormat)}</span>
-                ${event.end ? html`<span class="end-time">${' - ' + event.end.toFormat(this._timeFormat)}</span>` : ''}
+                <span class="start-time">${startTime}</span>
+                ${event.end && startTime !== endTime ? html`<span class="end-time">${' - ' + endTime}</span>` : ''}
             `;
         }
     }
@@ -709,8 +713,12 @@ export class WeekPlannerCard extends LitElement {
                 `;
             }
         } else if (this._isSameDay(start, end)) {
+            const startDate = start.toFormat(this._dateFormat + ' ' + this._timeFormat);
+            if (start.toFormat(this._timeFormat) === end.toFormat(this._timeFormat)) {
+                return html`${startDate}`;
+            }
             return html`
-                ${start.toFormat(this._dateFormat + ' ' + this._timeFormat) + ' - ' + end.toFormat(this._timeFormat)}
+                ${startDate + ' - ' + end.toFormat(this._timeFormat)}
             `;
         }
 
