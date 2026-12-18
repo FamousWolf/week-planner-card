@@ -226,14 +226,14 @@ export class WeekPlannerCardEditor extends LitElement {
 
     addTextField(name, label, type, defaultValue) {
         return html`
-            <ha-textfield
+            <ha-input
                 name="${name}"
                 label="${label ?? name}"
                 type="${type ?? 'text'}"
-                value="${this.getConfigValue(name, defaultValue)}"
-                @keyup="${this._valueChanged}"
+                .value="${this.getConfigValue(name, defaultValue)}"
+                @input="${this._valueChanged}"
                 @change="${this._valueChanged}"
-            />
+            ></ha-input>
         `;
     }
 
@@ -279,16 +279,13 @@ export class WeekPlannerCardEditor extends LitElement {
 
     addBooleanField(name, label, defaultValue) {
         return html`
-            <ha-formfield
-                label="${label ?? name}"
+            <ha-switch
+                name="${name}"
+                .checked="${this.getConfigValue(name, defaultValue)}"
+                @change="${this._valueChanged}"
             >
-                <ha-switch
-                    name="${name}"
-                    .checked="${this.getConfigValue(name, defaultValue)}"
-                    value="true"
-                    @change="${this._valueChanged}"
-                />
-            </ha-formfield>
+                ${label ?? name}
+            </ha-switch>
         `;
     }
 
@@ -319,10 +316,14 @@ export class WeekPlannerCardEditor extends LitElement {
 
     _valueChanged(event) {
         const target = event.target;
-        let value = event.detail ? event.detail.value ?? target.value ?? '' : target.value ?? '';
+        let value;
 
         if (target.tagName === 'HA-SWITCH') {
             value = target.checked ?? '';
+        } else if (event.detail && 'value' in event.detail) {
+            value = event.detail.value ?? '';
+        } else {
+            value = target.value ?? '';
         }
 
         const name = target.attributes.name.value;
